@@ -53,6 +53,16 @@ Both engines need the same three adapter operations. They report which choices a
 
 The bridge owns a per-user SQLite database and private media directory, for example `~/Library/Application Support/bnb/` on macOS or `${XDG_DATA_HOME:-$HOME/.local/share}/bnb/` on Linux. These directories are outside repositories and browser profiles. Use a per-user local socket for the CLI and engine adapters. The side panel can use a loopback HTTP endpoint with review-scoped authorization and origin validation.
 
-On each edit, the panel sends an update with the explicit review ID, the presentation state revision it was answering against, and the answer revision. The bridge checks the current binding and writes the value (1–7 or unset), ordered dimension IDs, added dimensions, or notes in a transaction. If revisions diverge, the panel keeps the unsaved edit visible and fetches current state before another write. The engine receives focus and visibility traffic. Evaluation updates go to storage.
+On each edit, the panel sends an update with the explicit review ID, the presentation state revision it was answering against, and the answer revision. The bridge checks the current binding and writes the dimension answer, ordered dimension IDs, added dimensions, or notes in a transaction. If revisions diverge, the panel keeps the unsaved edit visible and fetches current state before another write. The engine receives focus and visibility traffic. Evaluation updates go to storage.
+
+Each dimension answer carries two independent fields. `preference` is 1–7 or unset, from A through even to B. `signal` is an integer from −2 to +2, from hard to distinguish and worth refining to settled. A missing signal reads as 0, which gives no guidance on further work. Preserve both raw fields when saving, retrieving, or exporting answers. Preference gives direction across the whole signal scale.
+
+| Preference | Signal | What the reviewer is communicating |
+| --- | --- | --- |
+| 1 | −2 | Favor A when refining this quality. I can barely distinguish the treatments on this dimension. |
+| 1 | +2 | Favor A. This quality feels finished. |
+| 7 | −2 / +2 | The same refinement guidance, with B as the direction. |
+| 4 | −2 | Even because the treatments are hard to tell apart. |
+| 4 | +2 | Even because both treatments work for me. |
 
 The initial command, the review link, and lookups by requester environment and thread ID all resolve the same review ID. A requester can retrieve answers with a proposed `bnb answers show REVIEW_ID --json`. The owner can browse reviews even when the original thread and preview are gone. A private export or a backup of the bnb data directory covers migration to another machine. Public commits contain demo fixtures only.

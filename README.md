@@ -8,7 +8,8 @@ Open [bnb.html](bnb.html) in the LastCode side panel or a browser. Everything fo
 
 1. In **Signal House**, switch between **A**, **B**, and **A + B**. The labels stay fixed, and the visible choices are shown above the sliders.
 2. Bring **Glasshouse** forward in the **Preview simulator**. Both review tabs update and the Signal House form pauses. Choose **Answer for Glasshouse**, or bring Signal House back to the front. Focusing a review dims the unrelated simulated preview.
-3. Rate a slider, open a pair of reference stills, move a slider with the arrows or its drag handle, and insert one using the position menu. Add a note, then reload and switch reviews to check your drafts.
+3. Give an A/B rating and try the mini slider beside the question title. The A/B rating gives direction. The mini slider goes left for a difference that needs more work and right when that quality feels settled. At 4, the left end can mean the choices are hard to tell apart and the right end can mean you like both.
+4. Drag a question by its six-dot grip to reorder it, holding near a panel edge to scroll. With the grip focused, use Up or Down. Insert a question with the position menu, then reload and switch reviews to check that both answers, question order, and notes were saved.
 
 All artwork and preview state are simulated. Preferences record observations. The mockup saves drafts separately for each comparison in the current browser's local storage. Use the same address and browser profile to reopen a draft. For a LastCode handoff, serve the file on an environment port and open that port in the Browser panel.
 

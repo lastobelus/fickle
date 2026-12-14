@@ -144,17 +144,34 @@
   .question, .add-form { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px; }
   .question[data-drop="before"] { box-shadow: 0 -2px var(--b); }
   .question[data-drop="after"] { box-shadow: 0 2px var(--b); }
-  .question-heading { display: flex; align-items: start; justify-content: space-between; gap: 4px; }
-  .question-title { display: flex; align-items: start; gap: 5px; min-width: 0; }
-  .question-heading h3 { color: var(--ink); font-size: 13px; line-height: 1.4; font-weight: 690; overflow-wrap: anywhere; }
-  .grip { flex: none; color: var(--quiet); cursor: grab; font-size: 15px; line-height: 1.2; }
-  .reorder { display: flex; gap: 3px; flex: none; }
-  .icon-button {
-    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px;
-    padding: 0; font: 14px/1 sans-serif; background: var(--inset); border: 1px solid var(--line); color: var(--ink);
+  .question[data-dragging] {
+    position: relative; z-index: 2; transform: translateY(var(--drag-y, 0px));
+    border-color: var(--b); box-shadow: 0 8px 20px #0006; opacity: .88; user-select: none;
   }
-  .icon-button:hover:enabled { border-color: var(--muted); }
-  .icon-button:disabled { opacity: .35; }
+  .question-heading { display: flex; align-items: start; justify-content: space-between; gap: 4px; }
+  .question-title { display: flex; align-items: start; gap: 3px; min-width: 0; }
+  .question-heading h3 { color: var(--ink); font-size: 13px; line-height: 1.4; font-weight: 690; overflow-wrap: anywhere; padding-block: 3px; }
+  .grip {
+    display: grid; place-items: center; flex: none; width: 24px; height: 24px; padding: 0;
+    border: 0; border-radius: 4px; background: transparent; color: var(--quiet);
+    cursor: grab; touch-action: none; user-select: none; scroll-margin-block: 144px 12px;
+  }
+  .grip::before {
+    content: ""; width: 3px; height: 3px; border-radius: 50%; background: currentColor;
+    transform: translateX(-2.5px);
+    box-shadow: 5px 0, 0 -5px, 5px -5px, 0 5px, 5px 5px;
+  }
+  .grip:hover:enabled, .grip:focus-visible { color: var(--ink); background: var(--inset); }
+  .grip:active, .question[data-dragging] .grip { cursor: grabbing; }
+  .signal-control { display: flex; align-items: center; gap: 4px; flex: none; color: var(--muted); }
+  .signal-guide { margin-top: 4px; }
+  .signal-end { font-size: 11px; font-weight: 650; line-height: 1; }
+  .signal-end:last-child { font-size: 10px; filter: grayscale(.75); }
+  .signal-track { position: relative; width: 43px; }
+  .signal-track::before {
+    content: ""; position: absolute; top: 50%; left: 50%; width: 1px; height: 13px;
+    background: var(--quiet); transform: translate(-50%, -50%); pointer-events: none;
+  }
   .question-desc { margin-top: 3px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
   .rating { margin-top: 7px; }
   .rating-ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; font-size: 10px; font-weight: 650; line-height: 1.25; }
@@ -183,6 +200,17 @@
   }
   input[type="range"][data-unrated="true"]::-webkit-slider-thumb { background: var(--surface); border-color: var(--quiet); }
   input[type="range"][data-unrated="true"]::-moz-range-thumb { background: var(--surface); border-color: var(--quiet); }
+  input.signal-input[type="range"] { position: relative; height: 24px; margin: 0; }
+  input.signal-input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--quiet); }
+  input.signal-input[type="range"]::-moz-range-track { height: 2px; background: var(--quiet); }
+  input.signal-input[type="range"]::-webkit-slider-thumb {
+    width: 9px; height: 9px; margin-top: -3.5px; background: var(--accent);
+    border: 1px solid var(--accent); border-radius: 1px; box-shadow: 0 0 0 1px var(--surface);
+  }
+  input.signal-input[type="range"]::-moz-range-thumb {
+    width: 7px; height: 7px; background: var(--accent);
+    border: 1px solid var(--accent); border-radius: 1px; box-shadow: 0 0 0 1px var(--surface);
+  }
   .ticks { display: flex; justify-content: space-between; padding-inline: 5px; font-size: 9px; color: var(--quiet); line-height: 1; }
   .ticks span[data-picked="true"] { color: var(--ink); font-weight: 750; }
 
@@ -213,7 +241,7 @@
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top" id="review-header">
   <div class="wrap">
     <div class="brand-row">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="wordmark">bnb</span><span class="desk">Review desk</span></div>
@@ -243,6 +271,9 @@
       </div>
       <button class="button add-button" type="button" id="show-add" aria-expanded="false" aria-controls="add-form">+ Add slider</button>
     </div>
+    <p class="guide signal-guide">Mini slider · Left to refine. Right when settled.</p>
+    <p class="sr-only" id="signal-help">The A/B rating gives direction. At any rating, move left if the difference is hard to tell and needs more work, or right when this quality feels settled. At 4, right can mean you like both. Center gives no guidance on further work.</p>
+    <p class="sr-only" id="reorder-help">Drag to reorder, or focus and press Up or Down.</p>
     <form class="add-form" id="add-form" hidden>
       <h3>Add slider</h3>
       <label>Slider label <input class="control" id="new-label" name="label" required maxlength="80"></label>
@@ -509,9 +540,16 @@ let selected = comparisons[0].id;
 let foreground = selected;
 let spotlight = selected;
 const visible = new Map(comparisons.map((comparison, index) => [comparison.id, index === 0 ? "both" : "a"]));
-let dragged = null;
+let drag = null;
 
 const choiceNames = { a: "A visible", b: "B visible", both: "A + B visible" };
+const signalMeaning = [
+  "Hard to tell apart. Keep refining.",
+  "Leaning toward more refinement.",
+  "Center. No guidance on further work.",
+  "Leaning toward settled.",
+  "Settled. This quality is done."
+];
 const currentDraft = () => drafts.get(selected);
 const currentComparison = () => byId.get(selected);
 const isDimmed = id => spotlight !== null && spotlight !== id;
@@ -604,8 +642,8 @@ function renderFocus() {
       <button class="button" type="button" data-resolve="focus">Bring this preview to the front</button>
       <button class="button button-accent" type="button" data-resolve="follow">Answer for ${escapeHtml(frontTitle)}</button>
     </div>`;
+  if (!match) cancelDrag();
   editor.disabled = !match;
-  for (const handle of questions.querySelectorAll(".grip")) handle.draggable = match;
 }
 
 function formatValue(value) {
@@ -648,6 +686,7 @@ function referencePair(comparison, references) {
 }
 
 function renderQuestions() {
+  cancelDrag();
   const comparison = currentComparison();
   const { dimensions } = currentDraft();
   const [a, b] = comparison.choices;
@@ -656,19 +695,25 @@ function renderQuestions() {
   const withDefinition = dimension => dimensionById.has(dimension.id)
     ? { ...dimension, ...dimensionById.get(dimension.id) }
     : dimension;
-  questions.innerHTML = dimensions.map(withDefinition).map((dimension, index) => {
+  questions.innerHTML = dimensions.map(withDefinition).map(dimension => {
     const { id, value } = dimension;
+    const signal = dimension.signal ?? 0;
     const label = escapeHtml(dimension.label);
     const unrated = value === null;
     return `<li class="question" data-dimension="${id}">
       <div class="question-heading">
         <div class="question-title">
-          <span class="grip" draggable="${!editor.disabled}" aria-hidden="true" title="Drag to reorder">⠿</span>
+          <button class="grip" type="button" aria-label="Reorder ${label}" aria-describedby="reorder-help"
+            aria-keyshortcuts="ArrowUp ArrowDown" title="Drag to reorder, or focus and press Up or Down."></button>
           <h3><label for="range-${id}">${label}</label></h3>
         </div>
-        <div class="reorder">
-          <button class="icon-button" type="button" data-move="up" aria-label="Move ${label} up" title="Move up" ${index === 0 ? "disabled" : ""}>↑</button>
-          <button class="icon-button" type="button" data-move="down" aria-label="Move ${label} down" title="Move down" ${index === dimensions.length - 1 ? "disabled" : ""}>↓</button>
+        <div class="signal-control" title="Mini slider · Left to refine. Right when settled.">
+          <span class="signal-end" aria-hidden="true">?</span>
+          <div class="signal-track">
+            <input class="signal-input" type="range" min="-2" max="2" step="1" value="${signal}"
+              aria-label="Noise to signal for ${label}" aria-valuetext="${signalMeaning[signal + 2]}" aria-describedby="signal-help">
+          </div>
+          <span class="signal-end" aria-hidden="true">👍</span>
         </div>
       </div>
       ${dimension.description ? `<p class="question-desc" id="description-${id}">${escapeHtml(dimension.description)}</p>` : ""}
@@ -711,6 +756,7 @@ function closeAddForm() {
 
 function focusReview(id, selector) {
   const changed = selected !== id;
+  if (changed) cancelDrag();
   selected = id;
   foreground = id;
   spotlight = id;
@@ -760,6 +806,13 @@ function rate(input) {
   const card = input.closest("[data-dimension]");
   const dimension = currentDraft().dimensions.find(item => item.id === card.dataset.dimension);
   const value = Number(input.value);
+  if (input.classList.contains("signal-input")) {
+    if (value === (dimension.signal ?? 0)) return;
+    dimension.signal = value;
+    input.setAttribute("aria-valuetext", signalMeaning[value + 2]);
+    persist();
+    return;
+  }
   if (value === dimension.value) return;
   dimension.value = value;
   input.dataset.unrated = "false";
@@ -777,73 +830,118 @@ questions.addEventListener("input", event => rate(event.target));
 questions.addEventListener("pointerup", event => rate(event.target));
 questions.addEventListener("keydown", event => {
   if (event.key === "Enter" && event.target.matches('input[type="range"]')) rate(event.target);
+  const direction = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+  const grip = event.target.closest(".grip");
+  if (!grip || !direction || editor.disabled || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  if (drag) return;
+  const from = [...questions.children].indexOf(grip.closest(".question"));
+  reorder(from, from + direction, true);
 });
 
-function reorder(from, to, control) {
-  if (from === to) return;
+function reorder(from, to, keyboard = false) {
   const { dimensions } = currentDraft();
+  if (from === to || to < 0 || to >= dimensions.length) return;
   const [dimension] = dimensions.splice(from, 1);
   dimensions.splice(to, 0, dimension);
   persist();
   renderQuestions();
   const label = currentComparison().dimensions.find(item => item.id === dimension.id)?.label ?? dimension.label;
   announce(`${label} is now ${to + 1} of ${dimensions.length}.`);
-  const card = questions.children[to];
-  const sameButton = control && card.querySelector(`[data-move="${control}"]`);
-  if (sameButton && !sameButton.disabled) sameButton.focus();
-  else if (control) card.querySelector("[data-move]:enabled").focus();
+  const grip = questions.children[to].querySelector(".grip");
+  grip.focus({ preventScroll: true });
+  if (keyboard) grip.scrollIntoView({ block: "nearest" });
 }
 
-questions.addEventListener("click", event => {
-  const button = event.target.closest("[data-move]");
-  if (!button || editor.disabled) return;
-  const from = [...questions.children].indexOf(button.closest("li"));
-  const direction = button.dataset.move;
-  reorder(from, from + (direction === "up" ? -1 : 1), direction);
-});
-
-function clearDragTarget() {
-  const target = questions.querySelector("[data-drop]");
-  if (target) delete target.dataset.drop;
+function paintDrag() {
+  const { card, others, y, startY, startScroll } = drag;
+  const next = others.findIndex(other => {
+    const bounds = other.getBoundingClientRect();
+    return y < bounds.top + bounds.height / 2;
+  });
+  drag.to = next === -1 ? others.length : next;
+  const marker = next === -1 ? others.at(-1) : others[next];
+  if (drag.marker && drag.marker !== marker) delete drag.marker.dataset.drop;
+  drag.marker = marker;
+  if (marker) {
+    if (drag.to === drag.from) delete marker.dataset.drop;
+    else marker.dataset.drop = next === -1 ? "after" : "before";
+  }
+  // Compensate for panel scrolling so the whole card stays under the captured pointer.
+  card.style.setProperty("--drag-y", `${y - startY + window.scrollY - startScroll}px`);
 }
 
-questions.addEventListener("dragstart", event => {
-  if (!event.target.matches(".grip") || editor.disabled) return;
-  const card = event.target.closest("li");
-  dragged = card.dataset.dimension;
-  event.dataTransfer.setData("text/plain", dragged);
-  event.dataTransfer.effectAllowed = "move";
-  event.dataTransfer.setDragImage(card, 14, 14);
-});
+function animateDrag() {
+  if (!drag) return;
+  const edge = 50;
+  const top = get("review-header").getBoundingClientRect().bottom + edge;
+  const bottom = window.innerHeight - edge;
+  const distance = drag.y < top ? drag.y - top : Math.max(0, drag.y - bottom);
+  if (distance !== 0) window.scrollBy(0, Math.sign(distance) * Math.min(18, Math.ceil(Math.abs(distance) * .34)));
+  paintDrag();
+  drag.frame = requestAnimationFrame(animateDrag);
+}
 
-questions.addEventListener("dragover", event => {
-  if (!dragged || editor.disabled) return;
-  const card = event.target.closest("li");
-  clearDragTarget();
-  if (!card || card.dataset.dimension === dragged) return;
+function cancelDrag() {
+  if (!drag) return;
+  const { card, grip, marker, pointerId, frame } = drag;
+  drag = null;
+  cancelAnimationFrame(frame);
+  delete card.dataset.dragging;
+  card.style.removeProperty("--drag-y");
+  if (marker) delete marker.dataset.drop;
+  if (grip.hasPointerCapture(pointerId)) grip.releasePointerCapture(pointerId);
+}
+
+questions.addEventListener("pointerdown", event => {
+  const grip = event.target.closest(".grip");
+  if (!grip || editor.disabled || drag || !event.isPrimary || event.button !== 0) return;
   event.preventDefault();
-  const bounds = card.getBoundingClientRect();
-  card.dataset.drop = event.clientY < bounds.top + bounds.height / 2 ? "before" : "after";
-  event.dataTransfer.dropEffect = "move";
+  grip.focus({ preventScroll: true });
+  grip.setPointerCapture(event.pointerId);
+  const card = grip.closest(".question");
+  const cards = [...questions.children];
+  const from = cards.indexOf(card);
+  drag = {
+    card, grip, from, to: from, others: cards.filter(candidate => candidate !== card),
+    pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, y: event.clientY,
+    startScroll: window.scrollY, marker: null, frame: 0
+  };
 });
 
-questions.addEventListener("drop", event => {
-  if (!dragged || editor.disabled) return;
-  const card = event.target.closest("li[data-drop]");
-  if (!card) return;
-  event.preventDefault();
-  const { dimensions } = currentDraft();
-  const from = dimensions.findIndex(dimension => dimension.id === dragged);
-  const at = dimensions.findIndex(dimension => dimension.id === card.dataset.dimension);
-  const insertion = at + (card.dataset.drop === "after" ? 1 : 0);
-  dragged = null;
-  clearDragTarget();
-  reorder(from, insertion - (from < insertion ? 1 : 0));
+questions.addEventListener("pointermove", event => {
+  if (drag?.pointerId !== event.pointerId) return;
+  drag.y = event.clientY;
+  if (!drag.frame && Math.hypot(event.clientX - drag.startX, drag.y - drag.startY) < 4) return;
+  if (!drag.frame) {
+    drag.card.dataset.dragging = "";
+    drag.frame = requestAnimationFrame(animateDrag);
+  }
+  paintDrag();
 });
 
-questions.addEventListener("dragend", () => {
-  dragged = null;
-  clearDragTarget();
+questions.addEventListener("pointerup", event => {
+  if (drag?.pointerId !== event.pointerId) return;
+  if (drag.frame) {
+    drag.y = event.clientY;
+    paintDrag();
+  }
+  const { from, to } = drag;
+  cancelDrag();
+  if (!editor.disabled) reorder(from, to);
+});
+
+for (const eventName of ["pointercancel", "lostpointercapture"]) {
+  questions.addEventListener(eventName, event => {
+    if (drag?.pointerId === event.pointerId) cancelDrag();
+  });
+}
+window.addEventListener("blur", cancelDrag);
+window.addEventListener("keydown", event => {
+  if (event.key === "Escape" && drag) {
+    event.preventDefault();
+    cancelDrag();
+  }
 });
 
 get("show-add").addEventListener("click", () => {
