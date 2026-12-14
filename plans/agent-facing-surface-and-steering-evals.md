@@ -46,7 +46,7 @@ Everything a requesting agent can read on the way to a review, or on the way bac
 6. **No quota.** A request with no questions is valid. The owner can add their own.
 7. **Neutral wording toward the owner.** Choice labels and question text describe; they do not favor a side.
 8. **Return only this review's answers.** That includes questions the owner added, with their wording and who wrote them. No defaults, and nothing from other reviews or other requesters.
-9. **Self-sufficient.** An agent never needs to open the Fickle repository to request a review. Human docs, demos, fixtures and eval cases may carry samples, and nothing in the surface points to them.
+9. **Self-sufficient.** An agent requests a review from the installed skill and command alone, without browsing the Fickle repository. Human docs, demos, fixtures and eval cases may carry samples, and nothing in the surface points to them.
 10. **Copy counts.** Command help, error messages and panel placeholders follow the same rules.
 
 ## Proposed shape
@@ -56,7 +56,46 @@ Everything a requesting agent can read on the way to a review, or on the way bac
 - **Command:** `fickle` on `PATH`, validating requests and answering with neutral errors. Its help can carry the field rules so the reference stays short.
 - **Human docs:** stay in the repository, separate, free to show examples.
 
-The implementation thread owns the code and how the skill is installed. This plan owns the rules, the surface text and the evals.
+The implementation thread owns the code. This plan owns the rules, the surface text, how it is distributed, and the evals.
+
+## Draft surface
+
+A first `neutral` draft is in [`skills/fickle/`](../skills/fickle/SKILL.md). It is unevaluated and installed nowhere.
+
+| File | Tier | Holds |
+| --- | --- | --- |
+| `SKILL.md` description | Always loaded | The trigger: the occasion, and the owner's word for it |
+| `SKILL.md` body | Loaded on use | Six steps from confirming the fork to reading answers |
+| `REQUEST.md` | Reached from step 3 | Field rules and wording rules |
+| `PREVIEW.md` | Reached from step 4 | Launch variables and reporting visible choices |
+| `ANSWERS.md` | Reached from step 6 | What preference and signal mean together |
+
+Step 1 is written to the recommended answer for open decision 1.
+
+The implementation thread has agreed to these changes before `main` is published:
+
+- The worked example request leaves the public launch path. Fields are described by limits.
+- A request with absent or empty `dimensions` is accepted.
+- Answers return the review's question wording and who wrote each question.
+- Listing reviews from the command needs both requester IDs.
+
+The draft depends on three things the implementation does not have yet:
+
+- A `fickle adapters` command that prints where the installed engine adapters and their guides are, so agents reach them without browsing the repository.
+- A way for an agent to learn that the owner has finished answering. Answers save as the owner types and nothing marks a review as answered, so the draft waits for the owner to say so.
+- Whether a review can be answered with no bound preview. The pilot's fixtures are small web artifacts with no engine, so the evals need this to be possible or need a stand-in preview.
+
+## Distribution
+
+How the surface reaches agents on each machine.
+
+- **Command.** A wrapper at `~/.local/bin/fickle` that runs `bin/fickle` from the project's root checkout. The root checkout follows `main`, so the command updates when `main` does.
+- **Skill.** `skills/fickle/` in this repository is the single source. A link to that folder from each agent's skills directory installs it. Only that folder is linked, so the trigger and reference never sit beside human docs or demos.
+- **Scope.** Two options, open decision 4:
+  - *Per project:* link the skill only into projects that produce previews. The trigger loads only where a review could happen.
+  - *Global:* link it into the user-level skills directories. The trigger loads in every thread on the machine.
+- **Evals.** A global install puts the trigger into every thread on that machine, including the `none` arm. The pilot runs on a machine with no global install, with the skill delivered through each fixture project.
+- **Order.** Evaluate first, then install. Until then requesting threads keep getting Fickle through thread messages and the implementation's launch docs.
 
 ## Questions the evals answer
 
@@ -151,8 +190,8 @@ A test pins the list of surface files and their hash to the last evaluated versi
 ## Phases
 
 1. ✅ Inventory the surface and write the rules (this plan).
-2. Agree the split with the implementation thread. Move samples out of the path agents read. Retire the old name everywhere.
-3. Draft the `neutral` surface: trigger, reference, command help and errors, returned-answer shape.
+2. Agree the split with the implementation thread ✅. Move samples out of the path agents read and retire the old name everywhere: agreed, lands with the implementation's first publish to `main`.
+3. Draft the `neutral` surface. Trigger and reference drafted ✅. Still to do: check the draft against the implementation's final field names, command help and errors.
 4. Build the offline pieces: fixtures, deterministic graders, the surface manifest and hash test.
 5. Run the pilot. Needs the owner's go-ahead.
 6. Choose the surface from the results. Widen the eval where it is ambiguous.
@@ -162,3 +201,4 @@ A test pins the list of surface files and their hash to the last evaluated versi
 1. May an agent build a second version in order to propose a review? Recommended: no. A review replaces an ask the agent already had.
 2. Pilot size and model: about 24 threads on one model, or both models from the start?
 3. Where frozen eval cases live. Recommended: `evals/` in this repository, with ledgers and transcripts kept private.
+4. Skill scope: per project or global. Recommended: per project until the pilot shows the trigger leaves unrelated work alone, then global.
