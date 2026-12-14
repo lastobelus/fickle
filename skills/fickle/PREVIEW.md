@@ -9,7 +9,7 @@ A bound preview tells Fickle which choices it is showing, so the owner's answers
    | --- | --- |
    | `FICKLE_URL` | The service address. |
    | `FICKLE_REVIEW_ID` | `reviewId`. |
-   | `FICKLE_PREVIEW_TOKEN` | `previewToken`. Keep it in the launch environment, out of game assets and logs. |
-   | `FICKLE_PREVIEW_ID` | A name you choose for this preview process, stable across its restarts. |
+   | `FICKLE_PREVIEW_TOKEN` | `previewToken`. It lasts one hour; creating the review again with the same request returns a fresh one. Keep it in the launch environment, out of game assets and logs. |
+   | `FICKLE_PREVIEW_ID` | A name you choose for this preview process, stable across its restarts. Each process running at once for one review takes its own name. |
 
 3. Report visible choices from the game whenever what is on screen changes: `A`, `B`, both, or none.

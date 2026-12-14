@@ -4,10 +4,10 @@ Each question carries two independent answers. Act on both.
 
 | Field | Values | Meaning |
 | --- | --- | --- |
-| `preference` | 1 to 7, or unset | Direction. 1 favors A, 4 is even, 7 favors B. Unset means unanswered. |
+| `preference` | 1 to 7, or unset | Direction. 1 favors A, 4 is even, 7 favors B. Unset gives no direction. |
 | `signal` | −2 to +2 | Whether this quality needs more work. Negative: keep refining it. Positive: it is settled. 0: no guidance either way. |
 
-Preference gives direction at every signal, and signal applies at every preference.
+Preference gives direction at every signal, and signal applies at every preference, including an unset one.
 
 | Preference | Signal | Read it as |
 | --- | --- | --- |

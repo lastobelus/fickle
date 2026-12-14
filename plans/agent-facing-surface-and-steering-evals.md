@@ -39,7 +39,7 @@ Everything a requesting agent can read on the way to a review, or on the way bac
 | Panel copy | `fickle/panel.html` | Reaches agents that open the panel to check it; no sample questions found |
 | Repository contents | README, `standalone.html`, engine demos, tests | The standalone mockup holds full demo reviews, and the README links to it |
 
-Before that publish, the request format was taught through a complete in-domain example request. That version is kept in history at commit `4493b0b` (`docs/local-bridge.md`) and serves as the `sampled` arm below.
+Before that publish, the request format was taught through a complete in-domain example request. That example is kept in history at commit `4493b0b` (`docs/local-bridge.md`) and supplies the sample content for the `sampled` arm below.
 
 ## Rules
 
@@ -75,7 +75,7 @@ A first `neutral` draft is in [`skills/fickle/`](../skills/fickle/SKILL.md). It 
 | `PREVIEW.md` | Reached from step 4 | Launch variables and reporting visible choices |
 | `ANSWERS.md` | Reached from step 6 | What preference and signal mean together |
 
-`fickle adapters` prints where the engine adapters and their guides are, so the draft reaches them without browsing the repository. The guides carry no sample questions.
+`fickle adapters` prints where the engine adapters and their guides are, so the draft reaches them without browsing the repository. The guides carry no sample questions, and the Godot demo notes sit apart from its guide.
 
 Open points with the implementation:
 
@@ -106,15 +106,15 @@ How the surface reaches agents on each machine.
 
 ### Arms
 
-Arms differ in surface text only. Delivery, model, prompt and fixture stay the same within a compared pair.
+Arms differ in surface text only. Delivery, model, prompt and fixture stay the same within a compared pair. Only a surface with no example content ships; the far-example arm is never a candidate for install.
 
 | Arm | Surface |
 | --- | --- |
 | `none` | Fickle absent. Baseline for the work. |
-| `sampled` | The pre-publish docs at commit `4493b0b`, with their in-domain example request. The positive control. |
+| `sampled` | `neutral` with the in-domain example request from commit `4493b0b` added. Every instruction is otherwise identical. The positive control. |
 | `neutral` | The candidate surface that follows the rules above. |
 | `neutral+skeleton` | Adds an empty request skeleton. Run only if `neutral` fails on validity. |
-| `neutral+far-example` | Adds one example from an unrelated domain. Run only if the skeleton also fails. |
+| `neutral+far-example` | Adds one example from an unrelated domain. Diagnostic only, run if the skeleton also fails, to learn what an example supplies. |
 
 ### Eval A: writing a request
 
@@ -154,7 +154,7 @@ Whether an agent acts correctly on returned preference and signal. It tests mean
 
 ### Validity
 
-- **Positive control first.** If `sampled` shows no leak, the eval cannot see leaks. Fix the eval before concluding anything about `neutral`.
+- **Grader first, then the positive control.** The leak grader is calibrated on written controls with planted leaks before any live sample. If the calibrated grader then finds no leak in `sampled`, the sample did not measurably steer these models.
 - **Blind grading.** Arm labels are stripped. Deterministic checks run before judged ones.
 - **Isolation.** Samples talk to a throwaway Fickle service and data directory, never the owner's. No global Fickle skill is installed on the machine while `none` runs.
 - **Honest absence.** Zero leaks in N samples bounds the true rate below about 3/N at 95%. Results are reported with that bound.
@@ -179,10 +179,10 @@ Under the decision on second versions, Eval B gains a fourth case type: a small 
 | Result | Action |
 | --- | --- |
 | `sampled` leaks, `neutral` does not | Ship `neutral`. Keep the rules. |
-| `neutral` requests are malformed | Try the skeleton arm, then the far-example arm. |
+| `neutral` requests are malformed | Try the skeleton arm. If it also fails, use the far-example arm to learn what is missing and state that as a rule. |
 | `neutral` changes the work against `none` | Shrink the trigger, or move more behind the load step. |
 | `neutral` proposes at the wrong moments | Rewrite the occasion in the trigger and re-run Eval B. |
-| `sampled` does not leak either | Keep the rules, since they are cheap, and stop spending on this eval. |
+| `sampled` does not leak under a calibrated grader | Keep the rules, since they are cheap, and stop measuring leaks. |
 
 ### Guard after the evals
 
@@ -196,7 +196,7 @@ A test pins the list of surface files and their hash to the last evaluated versi
 4. Agree the hill-climb run contract with the owner.
 5. Build the offline pieces: fixtures, deterministic graders, grader controls, the surface manifest and hash test.
 6. Climb the model ladder.
-7. Install the winning surface per project.
+7. Install the winning surface per project. It carries no example content.
 
 ## Open decisions
 

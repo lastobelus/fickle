@@ -9,7 +9,7 @@ A Fickle **review** shows the owner two versions, A and B, and records where the
 
 ## Steps
 
-1. **Confirm the fork.** You are about to ask the owner to choose between two versions, no check could settle the choice, and each version runs in a preview Fickle can bind (a Godot or Unreal game today). Then build whichever version is missing, so the owner compares the two instead of reading about them. A choice you would have made without asking stays yours. A choice a check can settle, or work Fickle cannot bind, carries on without a review.
+1. **Confirm the fork.** You are about to ask the owner to choose between two versions, no check could settle the choice, and the work runs in a preview Fickle can bind (a Godot or Unreal game today). Then build whichever version is missing, so the owner compares the two instead of reading about them. A choice you would have made without asking stays yours. A choice a check can settle, or work Fickle cannot bind, carries on without a review.
 
 2. **Collect the questions.** List what the owner has said they care about in this work, and each difference between A and B you can point to. Each entry the owner could answer by comparing the two becomes one question. Done when every question traces to an owner statement or a difference you can point to. A request with no questions is complete; the owner adds their own in the panel.
 
@@ -17,6 +17,6 @@ A Fickle **review** shows the owner two versions, A and B, and records where the
 
 4. **Bind the preview** by [PREVIEW.md](PREVIEW.md). The panel accepts answers only while a bound preview is in the foreground. Done when the running preview reports the choices it is showing.
 
-5. **Hand over.** Open the returned `panelUrl` for the owner on the machine running the preview. The link works once and expires after five minutes; `fickle panel link <reviewId>` issues another. Tell the owner the review is ready, in the place where the pick-one question would have gone, and continue with work that does not depend on the answer.
+5. **Hand over.** Open the returned `panelUrl` for the owner on the machine running the preview. The link works once and expires after five minutes; `fickle panel link <reviewId>` issues another. Tell the owner the review is ready, in the place where the pick-one question would have gone, and keep your own preference to yourself until they have answered. Continue with work that does not depend on the answer.
 
-6. **Read the answers** once the owner says they have answered. Run `fickle answers show <reviewId> --json` and read it by [ANSWERS.md](ANSWERS.md). Done when every answered question and the notes are reflected in what you do next.
+6. **Read the answers** once the owner says they have answered. Run `fickle answers show <reviewId> --json` and read it by [ANSWERS.md](ANSWERS.md). Done when every preference, every nonzero signal and the notes are reflected in what you do next.
