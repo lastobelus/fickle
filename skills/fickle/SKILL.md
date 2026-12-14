@@ -1,15 +1,15 @@
 ---
 name: fickle
-description: Puts two versions in front of the owner to weigh between, in place of a pick-one question. Use at a fork of taste, where two versions exist and you are about to ask the owner to choose or choose for them, or when the owner says "fickle".
+description: Puts two versions in front of the owner to weigh between, in place of a pick-one question. Use at a fork of taste, where you are about to ask the owner to choose between two versions, or when the owner says "fickle".
 ---
 
 # Fickle
 
-A Fickle **review** shows the owner two versions, A and B, and records where they land between the two on each question, plus notes. It stands in for a pick-one question at a **fork of taste**: a point where two versions exist and only the owner's preference settles the way forward.
+A Fickle **review** shows the owner two versions, A and B, and records where they land between the two on each question, plus notes. It stands in for a pick-one question at a **fork of taste**: a point where you would ask the owner to choose between two versions and only their preference settles it.
 
 ## Steps
 
-1. **Confirm the fork.** Both versions exist already, each runs in a preview Fickle can bind (a Godot or Unreal game today), and no check could settle the choice. A fork you already face qualifies. With one version, a preview Fickle cannot bind, or a choice a check can settle, carry on without a review.
+1. **Confirm the fork.** You are about to ask the owner to choose between two versions, no check could settle the choice, and each version runs in a preview Fickle can bind (a Godot or Unreal game today). Then build whichever version is missing, so the owner compares the two instead of reading about them. A choice you would have made without asking stays yours. A choice a check can settle, or work Fickle cannot bind, carries on without a review.
 
 2. **Collect the questions.** List what the owner has said they care about in this work, and each difference between A and B you can point to. Each entry the owner could answer by comparing the two becomes one question. Done when every question traces to an owner statement or a difference you can point to. A request with no questions is complete; the owner adds their own in the panel.
 

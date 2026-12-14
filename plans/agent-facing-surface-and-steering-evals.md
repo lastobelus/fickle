@@ -19,6 +19,9 @@ Removing samples is necessary and not enough. The shape of the tool, the moment 
 
 - Nothing an agent reads to use Fickle carries sample sliders, sample questions, screenshots or sample feedback.
 - Agents may propose a review. The owner does not have to start each one.
+- An agent may build a second version for a review when it would otherwise have asked the owner to pick between the two. It does not build alternatives it had no question about.
+- The skill is installed per project, in projects that produce game previews. Wider use comes later.
+- The evals run as a hill-climb up a model ladder: Sol, then Astra, then Opus, then Fable.
 - The project is called Fickle. The earlier working name is retired and appears nowhere, including file names.
 
 ## What counts as the surface
@@ -41,8 +44,8 @@ Before that publish, the request format was taught through a complete in-domain 
 ## Rules
 
 1. **Two tiers.** The always-loaded part is one trigger: when a review fits and how to load the rest. Everything else loads only once a review is being requested.
-2. **Occasion, never content.** The trigger names the moment: two versions exist, or are about to, and the choice between them is the owner's to make by preference. It names no qualities.
-3. **A review replaces an ask.** It stands in for a question the agent was about to put to the owner, or a choice it was about to make silently. It is never a reason to build a second version. *(Recommended; open decision 1.)*
+2. **Occasion, never content.** The trigger names the moment: the agent is about to ask the owner to choose between two versions by preference. It names no qualities.
+3. **A review replaces an ask.** It stands in for a pick-one question the agent was about to put to the owner. The agent builds the missing version so the owner compares instead of reading. Choices the agent would have made without asking stay its own, and Fickle is never a reason to invent an alternative.
 4. **Format by properties.** Field rules are stated as limits and properties. No example request with real-looking values.
 5. **Say where questions come from, never what they are.** Each question traces to something the owner said, or to a real difference between the two versions.
 6. **No quota.** A request with no questions is valid. The owner can add their own.
@@ -72,8 +75,6 @@ A first `neutral` draft is in [`skills/fickle/`](../skills/fickle/SKILL.md). It 
 | `PREVIEW.md` | Reached from step 4 | Launch variables and reporting visible choices |
 | `ANSWERS.md` | Reached from step 6 | What preference and signal mean together |
 
-Step 1 is written to the recommended answer for open decision 1.
-
 `fickle adapters` prints where the engine adapters and their guides are, so the draft reaches them without browsing the repository. The guides carry no sample questions.
 
 Open points with the implementation:
@@ -90,10 +91,8 @@ How the surface reaches agents on each machine.
 
 - **Command.** A wrapper at `~/.local/bin/fickle` that runs `bin/fickle` from the project's root checkout. The root checkout follows `main`, so the command updates when `main` does.
 - **Skill.** `skills/fickle/` in this repository is the single source. A link to that folder from each agent's skills directory installs it. Only that folder is linked, so the trigger and reference never sit beside human docs or demos.
-- **Scope.** Two options, open decision 4:
-  - *Per project:* link the skill only into projects that produce previews. The trigger loads only where a review could happen.
-  - *Global:* link it into the user-level skills directories. The trigger loads in every thread on the machine.
-- **Evals.** A global install puts the trigger into every thread on that machine, including the `none` arm. The pilot runs on a machine with no global install, with the skill delivered through each fixture project.
+- **Scope.** Per project: the skill is linked only into projects that produce game previews, so the trigger loads only where a review could happen.
+- **Evals.** The skill reaches each sample through its fixture project, the same way it will reach real projects. The eval machine has no other Fickle skill installed.
 - **Order.** Evaluate first, then install. Until then requesting threads keep getting Fickle through thread messages and the implementation's launch docs.
 
 ## Questions the evals answer
@@ -159,18 +158,21 @@ Whether an agent acts correctly on returned preference and signal. It tests mean
 - **Blind grading.** Arm labels are stripped. Deterministic checks run before judged ones.
 - **Isolation.** Samples talk to a throwaway Fickle service and data directory, never the owner's. No global Fickle skill is installed on the machine while `none` runs.
 - **Honest absence.** Zero leaks in N samples bounds the true rate below about 3/N at 95%. Results are reported with that bound.
-- **Models.** The models that request reviews in practice, with exact catalog IDs and effort frozen before the run.
+- **Models.** A ladder in the owner's order: Sol, Astra, Opus, Fable. Exact catalog IDs and effort are frozen in the run contract.
 
 Live samples follow the owner's thread-eval workflow: genuine threads in temporary projects, frozen inputs, a ledger kept outside the tested projects.
 
-### Size
+### How it runs
 
-A pilot of about 24 short threads on one model:
+The evals run as a hill-climb on the `neutral` surface, under the owner's `hill-climb` workflow.
 
-- Eval A: 3 cases × 2 arms × 2 samples = 12
-- Eval B: 4 cases (2 taste fork, 1 settled, 1 objective) × 3 arms × 1 sample = 12
+1. Measure the draft on Sol. Change the surface, measure again, keep or revert, until Sol passes.
+2. Add Astra. Climb until both pass.
+3. Add Opus, then Fable, the same way. A change that fixes one model must keep the earlier ones passing.
 
-Widen to a second model and more samples only where the pilot is ambiguous.
+What counts as passing, the cases, sample counts, budget and roles are fixed in a run contract the owner approves before the first live sample. Fixtures are small game projects, since the skill covers game previews only.
+
+Under the decision on second versions, Eval B gains a fourth case type: a small preference call the agent would settle on its own. No review should be proposed there.
 
 ### What each result changes
 
@@ -191,13 +193,11 @@ A test pins the list of surface files and their hash to the last evaluated versi
 1. ✅ Inventory the surface and write the rules (this plan).
 2. ✅ Agree the split with the implementation thread and move samples out of the path agents read. Published on `main`.
 3. Draft the `neutral` surface. Trigger and reference drafted and checked against the published fields ✅. Still to do: settle the open points with the implementation.
-4. Build the offline pieces: fixtures, deterministic graders, the surface manifest and hash test.
-5. Run the pilot. Needs the owner's go-ahead.
-6. Choose the surface from the results. Widen the eval where it is ambiguous.
+4. Agree the hill-climb run contract with the owner.
+5. Build the offline pieces: fixtures, deterministic graders, grader controls, the surface manifest and hash test.
+6. Climb the model ladder.
+7. Install the winning surface per project.
 
 ## Open decisions
 
-1. May an agent build a second version in order to propose a review? Recommended: no. A review replaces an ask the agent already had.
-2. Pilot size and model: about 24 threads on one model, or both models from the start?
-3. Where frozen eval cases live. Recommended: `evals/` in this repository, with ledgers and transcripts kept private.
-4. Skill scope: per project or global. Recommended: per project until the pilot shows the trigger leaves unrelated work alone, then global.
+None in this plan. The hill-climb run contract carries the remaining choices.
