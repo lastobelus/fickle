@@ -13,6 +13,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
+from .macos import activate_preview
 from .store import (
     CHOICES, Conflict, Invalid, Missing, Store, array_value, integer_value,
     object_value, string_value,
@@ -65,6 +66,7 @@ def same_token(expected, supplied):
 class Preview:
     review_id: str
     preview_id: str
+    pid: int
     token: str
     touched: float
     seq: int = 0
@@ -73,10 +75,11 @@ class Preview:
 
 
 class Bridge:
-    def __init__(self, data_dir, clock):
+    def __init__(self, data_dir, clock, activate):
         self._admin = admin_token(data_dir)
         self.store = Store(data_dir)
         self.clock = clock
+        self.activate = activate
         self.lock = threading.Lock()
         self.tickets = {}
         self.panel_tokens = set()
@@ -168,14 +171,14 @@ class Bridge:
         if not same_token(expected, token):
             raise Unauthorized("preview registration authorization required")
         preview_id = string_value(body.get("previewId"), "previewId")
-        integer_value(body.get("pid"), "pid", 1)
+        pid = integer_value(body.get("pid"), "pid", 1, 2**31 - 1)
         with self.presentation() as now:
             for session_id, preview in list(self.previews.items()):
                 if preview.review_id == review_id and preview.preview_id == preview_id:
                     self.detach(session_id)
             session_id = secrets.token_hex(16)
             session_token = secrets.token_urlsafe(32)
-            self.previews[session_id] = Preview(review_id, preview_id, session_token, now)
+            self.previews[session_id] = Preview(review_id, preview_id, pid, session_token, now)
         return {"sessionId": session_id, "sessionToken": session_token}
 
     def preview(self, session_id, token):
@@ -245,6 +248,7 @@ class Bridge:
 
     def focus(self, review_id, raise_preview):
         self.store.require_review(review_id)
+        target_pid = None
         with self.presentation():
             self.spotlight = review_id
             self.clear_focus_request()
@@ -252,11 +256,15 @@ class Bridge:
                 candidates = [(session_id, preview) for session_id, preview in self.previews.items()
                               if preview.review_id == review_id]
                 if candidates:
-                    self.focus_session, _ = max(
+                    self.focus_session, target = max(
                         reversed(candidates),
                         key=lambda entry: (entry[0] == self.confirmed, bool(entry[1].visible)),
                     )
                     self.focus_id = secrets.token_hex(16)
+                    target_pid = target.pid
+        # The host requests app activation. Only the adapter can confirm foreground.
+        if target_pid is not None:
+            self.activate(target_pid)
 
 
 def boolean_value(value, field):
@@ -423,8 +431,8 @@ class Handler(BaseHTTPRequestHandler):
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = handle_request
 
 
-def make_server(data_dir: Path, port: int, *, clock=time.monotonic):
-    bridge = Bridge(data_dir, clock)
+def make_server(data_dir: Path, port: int, *, clock=time.monotonic, activate=activate_preview):
+    bridge = Bridge(data_dir, clock, activate)
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.bridge = bridge
     return server

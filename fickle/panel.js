@@ -149,7 +149,7 @@ function renderBinding() {
         : "Saved answers are readable here. Bring a preview forward to edit.";
   if (!bound) cancelDrag();
   editor.disabled = !bound;
-  get("focus").disabled = !connected || bound;
+  get("focus").disabled = !connected || bound || focusPending?.id === selected;
   get("title").textContent = active.title;
   get("prompt").textContent = active.prompt ?? "";
   get("choices").innerHTML = sides.map(side => {
@@ -490,7 +490,10 @@ async function sendFocus(raise) {
   const id = selected;
   if (!id) return;
   try {
-    if (raise) focusPending = { id, until: Date.now() + 4000 };
+    if (raise) {
+      focusPending = { id, until: Date.now() + 4000 };
+      renderBinding();
+    }
     await request("/v1/reviews/" + encodeURIComponent(id) + "/focus", {
       method: "POST", body: JSON.stringify({ raise })
     });

@@ -17,6 +17,6 @@ Submit the request with `fickle review create REQUEST.json`. The file is a JSON 
 | `dimensions[].description` | Optional context, up to 500 characters. |
 | `dimensions[].stills.A`, `dimensions[].stills.B` | Optional paths to private static images of the choices for that dimension. Paths are relative to the request file. |
 
-The command returns the review ID, a panel link and a preview registration token. [Connect the preview](preview-protocol.md#preview-calls) when it launches. Protect the registration token and panel link.
+The command returns the review ID, a panel link and a preview registration token. [Connect the preview](preview-protocol.md#preview-calls) when it launches. Use `fickle adapters` to find the installed engine adapters and their guides. Protect the registration token and panel link.
 
 Find reviews for the requesting thread with `fickle review list --environment-id ENV --thread-id THREAD`. Retrieve one review with `fickle answers show REVIEW_ID --json`. It returns the question order, wording, authorship, notes and the two independent answers. The owner can add questions during the review.

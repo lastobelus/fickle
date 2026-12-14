@@ -21,6 +21,6 @@ All bodies are UTF-8 JSON. Each preview process uses the same calls, and the rev
 
 Send credentials in `Authorization: Bearer <token>`. Report the actual native foreground state and currently visible choices. A choice toggle sends `["A"]` or `["B"]`; side by side sends `["A","B"]`. Send `[]` for a hidden or minimized preview. The service combines visible choices from the active review's simultaneous preview processes. When the user types in the side panel, the most recently foregrounded live review stays the editing target while its preview remains visible.
 
-Apply `dimmed` with a visual overlay that keeps the preview running. On a new non-null `focusRequestId`, try to raise the native preview window once and report its actual foreground state. The panel uses the confirmed review binding before accepting answers. Preferences and refinement signals are stored independently and never sent to the game.
+Apply `dimmed` with a visual overlay that keeps the preview running. On a new non-null `focusRequestId`, try to raise the native preview window once and report its actual foreground state. An explicit bring-forward action also has the Mac service ask AppKit to activate the registered process. The panel waits for confirmation from the adapter before accepting answers. Preferences and refinement signals are stored independently and never sent to the game.
 
 Retrieve private answers with `fickle answers show REVIEW_ID --json`. The launched process and originating worktree can be gone when it is called.

@@ -25,6 +25,8 @@ The bridge marks a request pending until the adapter or desktop observer reports
 
 Both engines need the same three adapter operations. They report which choices are visible, acknowledge when their preview gains or loses foreground, and show or hide an overlay. The adapters report the engine window’s actual focus and visibility. The panel pauses editing if the foreground preview and review differ. The most recently foregrounded registered review stays active while its preview remains visible and the owner types on the second screen. Engine live controls are a separate future operation.
 
+The service tests cover target selection, the Mac activation request, and the edit lock until the adapter confirms foreground. The external AppKit activation still needs a two-window macOS check with real engine windows, in both directions.
+
 ## Save and retrieve answers
 
 The bridge owns a per-user SQLite database and private media directory, for example `~/Library/Application Support/fickle/` on macOS or `${XDG_DATA_HOME:-$HOME/.local/share}/fickle/` on Linux. These directories are outside repositories and browser profiles. The CLI, side panel and adapters use loopback HTTP. Owner sessions and preview credentials grant different access, and the bridge checks the browser origin.

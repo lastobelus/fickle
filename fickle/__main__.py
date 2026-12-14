@@ -92,6 +92,7 @@ def commands():
     parser.add_argument("--data-dir", type=Path, default=default_data_dir())
     groups = parser.add_subparsers(dest="group", required=True)
     groups.add_parser("serve", help="Run the local Fickle service")
+    groups.add_parser("adapters", help="Locate the installed preview adapters and their guides")
 
     review = groups.add_parser("review").add_subparsers(dest="command", required=True)
     create = review.add_parser("create", help="Create a review from a JSON request")
@@ -124,7 +125,11 @@ def main():
 
             serve(args.data_dir, args.port)
             return
-        if args.group == "answers":
+        if args.group == "adapters":
+            folder = Path(__file__).resolve().parent.parent / "adapters"
+            result = {engine: {"path": str(folder / engine), "guide": str(folder / engine / "README.md")}
+                      for engine in ("godot", "unreal")}
+        elif args.group == "answers":
             result = named_answers(args)
         elif args.group == "panel":
             result = request(args, "/v1/panel/ticket", {"reviewId": args.review_id})

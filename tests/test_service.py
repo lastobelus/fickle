@@ -34,11 +34,12 @@ class ServiceTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name)
         self.now = 100.0
+        self.activations = []
         self.server, self.thread = self.start_server()
         self.admin = admin_token(self.directory)
 
     def start_server(self):
-        server = make_server(self.directory, 0, clock=lambda: self.now)
+        server = make_server(self.directory, 0, clock=lambda: self.now, activate=self.activations.append)
         thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
         thread.start()
         self.addCleanup(self.stop_server, server, thread)
@@ -79,9 +80,9 @@ class ServiceTest(unittest.TestCase):
     def pair(self, review):
         return self.call("POST", "/v1/panel/session", body=self.ticket(review["panelUrl"]))["token"]
 
-    def register(self, review, preview_id="main"):
+    def register(self, review, preview_id="main", pid=42):
         return self.call("POST", "/v1/previews", review["previewToken"],
-                         {"reviewId": review["reviewId"], "previewId": preview_id, "pid": 42})
+                         {"reviewId": review["reviewId"], "previewId": preview_id, "pid": pid})
 
     def report(self, preview, seq, foreground, visible, *, expected=204):
         return self.call("PUT", f'/v1/previews/{preview["sessionId"]}/presentation', preview["sessionToken"],
@@ -158,7 +159,7 @@ class ServiceTest(unittest.TestCase):
         panel = self.pair(first)
         first_a = self.register(first, "a")
         first_b = self.register(first, "b")
-        second_preview = self.register(second)
+        second_preview = self.register(second, pid=98)
         self.report(first_a, 1, True, ["A"])
         self.report(first_b, 1, False, ["B"])
         self.report(second_preview, 1, False, ["B"])
@@ -167,6 +168,7 @@ class ServiceTest(unittest.TestCase):
         self.report(first_a, 2, False, ["A"])
         self.assertEqual(self.state(panel), state)
         self.call("POST", f"/v1/reviews/{second_id}/focus", panel, {"raise": True}, expected=204)
+        self.assertEqual(self.activations, [98])
         pending = self.state(panel)
         self.assertEqual(pending["foreground"], state["foreground"])
         self.assertTrue(self.preview_state(first_b)["dimmed"])
@@ -223,6 +225,7 @@ class ServiceTest(unittest.TestCase):
         self.report(first_preview, 1, True, ["A"])
         initial = self.state(panel)
         self.call("POST", second_path + "/focus", panel, {"raise": False}, expected=204)
+        self.assertEqual(self.activations, [])
         spotlight = self.state(panel)
         self.assertNotEqual(spotlight["stateRevision"], initial["stateRevision"])
         self.assertEqual(spotlight["bindingRevision"], initial["bindingRevision"])
