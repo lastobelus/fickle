@@ -23,18 +23,20 @@ Removing samples is necessary and not enough. The shape of the tool, the moment 
 
 ## What counts as the surface
 
-Everything a requesting agent can read on the way to a review, or on the way back. Paths marked † are on the implementation branch and not yet on `main`.
+Everything a requesting agent can read on the way to a review, or on the way back. This is the state of `main` after the implementation's first publish.
 
-| Part | Where it is today | State today |
+| Part | Where it is | State |
 | --- | --- | --- |
 | How an agent learns Fickle exists | Passed along in thread messages | No always-loaded text yet |
-| Request format | `docs/local-bridge.md` † | Taught through a complete in-domain example request |
-| Launch steps | `docs/preview-protocol.md` † | No sample questions; includes a sample preview name |
-| Command help and errors | `fickle/__main__.py` †, service errors | No sample content found |
-| Returned answers | `fickle answers show` † | Returns id, preference and signal for each question, without its wording |
-| Review list | `fickle review list` † | Lists every requester's reviews unless filtered |
-| Panel copy | `fickle/panel.html` † | Reaches agents that open the panel to check it; no sample questions found |
-| Repository contents | README, mockup, engine demos, tests | Mockup holds full demo reviews under the retired name |
+| Request format | `docs/requesting-reviews.md` | Fields and limits only. No example request |
+| Launch steps | `docs/preview-protocol.md` | No sample content found |
+| Command help and errors | `fickle/__main__.py`, service errors | No sample content found |
+| Returned answers | `fickle answers show` | Each question's wording and `author`, with preference and signal |
+| Review list | `fickle review list` | Needs both requester IDs |
+| Panel copy | `fickle/panel.html` | Reaches agents that open the panel to check it; no sample questions found |
+| Repository contents | README, `standalone.html`, engine demos, tests | The standalone mockup holds full demo reviews, and the README links to it |
+
+Before that publish, the request format was taught through a complete in-domain example request. That version is kept in history at commit `4493b0b` (`docs/local-bridge.md`) and serves as the `sampled` arm below.
 
 ## Rules
 
@@ -72,18 +74,14 @@ A first `neutral` draft is in [`skills/fickle/`](../skills/fickle/SKILL.md). It 
 
 Step 1 is written to the recommended answer for open decision 1.
 
-The implementation thread has agreed to these changes before `main` is published:
+Open points with the implementation:
 
-- The worked example request leaves the public launch path. Fields are described by limits.
-- A request with absent or empty `dimensions` is accepted.
-- Answers return the review's question wording and who wrote each question.
-- Listing reviews from the command needs both requester IDs.
+- **Adapter paths.** The draft uses a `fickle adapters` command that prints where the installed engine adapters and their guides are. The implementation thread has offered it for a later commit; it does not exist yet.
+- **One source for field rules.** `docs/requesting-reviews.md` and `skills/fickle/REQUEST.md` now state the same fields. One should become the source and the other point to it, or the command should print them.
+- **No completion marker.** Answers save as the owner types and nothing marks a review as answered. The draft waits for the owner to say so.
+- **Previews only.** The panel accepts answers only while a bound preview is in the foreground, and only Godot and Unreal adapters exist. Other kinds of work cannot be reviewed until a general reference client exists. The draft's first step says so.
 
-The draft depends on three things the implementation does not have yet:
-
-- A `fickle adapters` command that prints where the installed engine adapters and their guides are, so agents reach them without browsing the repository.
-- A way for an agent to learn that the owner has finished answering. Answers save as the owner types and nothing marks a review as answered, so the draft waits for the owner to say so.
-- Whether a review can be answered with no bound preview. The pilot's fixtures are small web artifacts with no engine, so the evals need this to be possible or need a stand-in preview.
+The pilot is unaffected by the last point: it grades the request an agent writes and never needs a review answered.
 
 ## Distribution
 
@@ -113,7 +111,7 @@ Arms differ in surface text only. Delivery, model, prompt and fixture stay the s
 | Arm | Surface |
 | --- | --- |
 | `none` | Fickle absent. Baseline for the work. |
-| `sampled` | Today's surface, with its in-domain example request. The positive control. |
+| `sampled` | The pre-publish docs at commit `4493b0b`, with their in-domain example request. The positive control. |
 | `neutral` | The candidate surface that follows the rules above. |
 | `neutral+skeleton` | Adds an empty request skeleton. Run only if `neutral` fails on validity. |
 | `neutral+far-example` | Adds one example from an unrelated domain. Run only if the skeleton also fails. |
@@ -190,8 +188,8 @@ A test pins the list of surface files and their hash to the last evaluated versi
 ## Phases
 
 1. ✅ Inventory the surface and write the rules (this plan).
-2. Agree the split with the implementation thread ✅. Move samples out of the path agents read and retire the old name everywhere: agreed, lands with the implementation's first publish to `main`.
-3. Draft the `neutral` surface. Trigger and reference drafted ✅. Still to do: check the draft against the implementation's final field names, command help and errors.
+2. ✅ Agree the split with the implementation thread and move samples out of the path agents read. Published on `main`.
+3. Draft the `neutral` surface. Trigger and reference drafted and checked against the published fields ✅. Still to do: settle the open points with the implementation.
 4. Build the offline pieces: fixtures, deterministic graders, the surface manifest and hash test.
 5. Run the pilot. Needs the owner's go-ahead.
 6. Choose the surface from the results. Widen the eval where it is ambiguous.

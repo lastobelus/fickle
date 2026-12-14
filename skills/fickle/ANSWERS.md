@@ -17,5 +17,5 @@ Preference gives direction at every signal, and signal applies at every preferen
 | 4 | Positive | Both work. |
 
 - **Order** is the owner's priority, most important first.
-- **Questions the owner wrote** arrive with their wording, marked as theirs. Each one names something the owner cares about that the request left out.
+- **Questions the owner wrote** have `author` set to `owner`. Each one names something the owner cares about that the request left out.
 - **Notes** are the owner's own words. Where notes and a rating disagree, ask.
