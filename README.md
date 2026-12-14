@@ -1,18 +1,28 @@
-# bnb
+# Fickle
 
-Compare two creative directions on one screen while you play the preview on another. Rate each quality from 1 to 7, bring your most important sliders to the top, and leave notes about what you would keep from either version.
+Compare two creative directions in a side panel while you try the preview on another screen. The A/B rating gives direction. A separate mini slider records whether a quality needs refining or feels settled, even when you already favor A or B.
 
-## Standalone mockup
+## Run a local review
 
-Open [bnb.html](bnb.html) in the LastCode side panel or a browser. Everything for the demo is in that file.
+Fickle runs on Python 3.9 or newer. From this checkout, start the local service on the Mac running the preview.
 
-1. In **Signal House**, switch between **A**, **B**, and **A + B**. The labels stay fixed, and the visible choices are shown above the sliders.
-2. Bring **Glasshouse** forward in the **Preview simulator**. Both review tabs update and the Signal House form pauses. Choose **Answer for Glasshouse**, or bring Signal House back to the front. Focusing a review dims the unrelated simulated preview.
-3. Give an A/B rating and try the mini slider beside the question title. The A/B rating gives direction. The mini slider goes left for a difference that needs more work and right when that quality feels settled. At 4, the left end can mean the choices are hard to tell apart and the right end can mean you like both.
-4. Drag a question by its six-dot grip to reorder it, holding near a panel edge to scroll. With the grip focused, use Up or Down. Insert a question with the position menu, then reload and switch reviews to check that both answers, question order, and notes were saved.
+```sh
+./bin/fickle serve
+```
 
-All artwork and preview state are simulated. Preferences record observations. The mockup saves drafts separately for each comparison in the current browser's local storage. Use the same address and browser profile to reopen a draft. For a LastCode handoff, serve the file on an environment port and open that port in the Browser panel.
+[Create a review and wire a preview](docs/preview-protocol.md) using a JSON request. Open the returned panel link in the same Mac's LastCode Browser. The link issues a one-use owner session. To reopen a review in a different tab or profile, use `./bin/fickle panel link REVIEW_ID`.
 
-## Local bridge proposal
+- Add [the Godot node](adapters/godot/README.md) or [the Unreal plugin](adapters/unreal/README.md) to the preview. Each reports native focus and its actual visible choices, and dims when another review is emphasized.
+- Drag a question by its six-dot grip and hold near a panel edge to scroll. With the grip focused, use Up or Down. Use the position menu to insert a question.
+- Use `./bin/fickle review list --environment-id ENV --thread-id THREAD` to find a review by requester. Use `./bin/fickle answers show REVIEW_ID --json` to retrieve its answers.
+- [Read how binding and storage work](docs/local-bridge.md). Reviews, ratings, notes and reference images live in local per-user storage outside the project checkout.
 
-[The bridge proposal](docs/local-bridge.md) describes how Godot and Unreal previews would register, share focus and visible choices, and keep private answers available after a preview or checkout closes.
+## Keep a standalone draft
+
+The original [standalone mockup](standalone.html) still runs on its own and uses the same browser storage keys. Open it at its original address and in its original browser profile to recover drafts.
+
+Use **Export drafts for Fickle** in the original panel, then **Import drafts from the old standalone panel** in the live panel. The private export carries ratings, signals, custom questions, priority order and notes. Re-importing the same browser's drafts leaves its already imported reviews intact. The originals remain in the old panel. To import through the CLI, use `./bin/fickle review import /path/to/fickle-drafts.json`.
+
+## Checks
+
+Run `python3 -m unittest discover -s tests` for the service tests and `python3 adapters/godot/tests/check.py` for the Godot reference client's headless checks. The engine guides describe their native integration checks.

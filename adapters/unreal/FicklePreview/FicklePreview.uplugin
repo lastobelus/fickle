@@ -1,0 +1,18 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0",
+  "FriendlyName": "Fickle Preview",
+  "Description": "Connects a standalone Unreal game window to a local Fickle review.",
+  "Category": "Developer",
+  "CanContainContent": false,
+  "SupportedTargetPlatforms": ["Mac"],
+  "Modules": [
+    {
+      "Name": "FicklePreview",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "PlatformAllowList": ["Mac"]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Fickle · Review desk</title>
+<link rel="stylesheet" href="/panel.css">
+<script src="/panel.js" defer></script>
+</head>
+<body>
+<header id="review-header" class="top">
+  <div class="wrap">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>fickle</strong><span>Review desk</span></div>
+    <label class="sr-only" for="reviews">Open review</label>
+    <select id="reviews" hidden></select>
+    <p id="binding" role="status"></p>
+  </div>
+</header>
+<main class="wrap">
+  <p id="connection" role="status">Connecting to Fickle…</p>
+  <section id="review" hidden>
+    <h1 id="title"></h1>
+    <p id="prompt"></p>
+    <div id="choices" class="choices" aria-label="Visible choices"></div>
+    <button id="focus" type="button">Bring preview forward</button>
+
+    <fieldset id="editor" aria-labelledby="preferences-title">
+      <div class="section-head">
+        <div>
+          <h2 id="preferences-title">Preferences</h2>
+          <p class="guide">Most important first. 1 favors A, 4 is even, 7 favors B.</p>
+        </div>
+        <button type="button" id="add" aria-expanded="false" aria-controls="add-form">+ Add slider</button>
+      </div>
+      <p class="guide">Mini slider: left still needs refining, right is settled. Set it at any rating.</p>
+      <p class="sr-only" id="signal-help">The A/B rating says which way you lean. The mini slider is separate and works at any rating, even 1 or 7. Move it left when this quality still needs refining, for example when the difference is hard to tell. Move it right when it feels settled. At 4, right can mean both work. Centered means no guidance on further work.</p>
+      <p class="sr-only" id="reorder-help">Drag the grip to reorder, or focus it and press Up or Down.</p>
+      <form id="add-form" hidden>
+        <label>Slider label <input name="label" required maxlength="80"></label>
+        <label>Description (optional) <textarea name="description" maxlength="500" rows="2"></textarea></label>
+        <label>Position <select name="position"></select></label>
+        <div><button type="submit">Insert slider</button> <button id="cancel-add" type="button">Cancel</button></div>
+      </form>
+      <ol id="questions" aria-label="Sliders in priority order"></ol>
+      <label class="notes" for="notes">Other feedback</label>
+      <textarea id="notes" rows="3" placeholder="What stood out? What would you keep from each?"></textarea>
+    </fieldset>
+    <div class="save-row">
+      <p id="save-status" role="status"></p>
+      <button id="retry" type="button" hidden>Retry save</button>
+    </div>
+  </section>
+  <details class="import" id="import" hidden>
+    <summary>Import drafts from the old standalone panel</summary>
+    <p>Choose the draft export file from the old panel. Importing copies your drafts; the originals stay in that browser.</p>
+    <form id="import-form">
+      <label class="sr-only" for="draft-file">Draft export file</label>
+      <input id="draft-file" type="file" accept=".json,application/json" required>
+      <button type="submit">Import drafts</button>
+    </form>
+    <p id="import-status" role="status"></p>
+  </details>
+  <p class="sr-only" role="status" id="announcement"></p>
+</main>
+</body>
+</html>
