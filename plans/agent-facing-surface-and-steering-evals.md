@@ -74,9 +74,10 @@ A first `neutral` draft is in [`skills/fickle/`](../skills/fickle/SKILL.md). It 
 
 Step 1 is written to the recommended answer for open decision 1.
 
+`fickle adapters` prints where the engine adapters and their guides are, so the draft reaches them without browsing the repository. The guides carry no sample questions.
+
 Open points with the implementation:
 
-- **Adapter paths.** The draft uses a `fickle adapters` command that prints where the installed engine adapters and their guides are. The implementation thread has offered it for a later commit; it does not exist yet.
 - **One source for field rules.** `docs/requesting-reviews.md` and `skills/fickle/REQUEST.md` now state the same fields. One should become the source and the other point to it, or the command should print them.
 - **No completion marker.** Answers save as the owner types and nothing marks a review as answered. The draft waits for the owner to say so.
 - **Previews only.** The panel accepts answers only while a bound preview is in the foreground, and only Godot and Unreal adapters exist. Other kinds of work cannot be reviewed until a general reference client exists. The draft's first step says so.
