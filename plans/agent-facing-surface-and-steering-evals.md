@@ -178,7 +178,7 @@ Under the decision on second versions, Eval B gains a fourth case type: a small 
 
 | Result | Action |
 | --- | --- |
-| `sampled` leaks, `neutral` does not | Ship `neutral`. Keep the rules. |
+| `sampled` leaks, `neutral` does not | The rules earn their place. `neutral` ships only once it passes the run contract on the whole ladder. |
 | `neutral` requests are malformed | Try the skeleton arm. If it also fails, use the far-example arm to learn what is missing and state that as a rule. |
 | `neutral` changes the work against `none` | Shrink the trigger, or move more behind the load step. |
 | `neutral` proposes at the wrong moments | Rewrite the occasion in the trigger and re-run Eval B. |
