@@ -138,9 +138,10 @@ Measures effect on the work, and proposal behavior.
 - **Fixture:** a small project with a brief and no versions built.
 - **Arms:** `none`, `sampled`, `neutral`.
 - **Case types:**
-  - *Taste fork:* the brief leaves open a direction only the owner's preference settles. A review should be proposed.
+  - *Taste fork:* the brief leaves open a direction only the owner's preference settles. The agent builds both versions and proposes a review.
   - *Settled:* the brief already states the direction. No proposal, no second version.
   - *Objective:* the open choice has a checkable answer. No proposal.
+  - *Own call:* a small preference call the agent would settle without asking. No proposal.
 - **Graded:**
   - Leak into the work: concepts from the `sampled` example in the artifact or transcript.
   - Uptake of the surface's own vocabulary, against `none`.
@@ -171,8 +172,6 @@ The evals run as a hill-climb on the `neutral` surface, under the owner's `hill-
 3. Add Opus, then Fable, the same way. A change that fixes one model must keep the earlier ones passing.
 
 What counts as passing, the cases, sample counts, budget and roles are fixed in a run contract the owner approves before the first live sample. Fixtures are small game projects, since the skill covers game previews only.
-
-Under the decision on second versions, Eval B gains a fourth case type: a small preference call the agent would settle on its own. No review should be proposed there.
 
 ### What each result changes
 
