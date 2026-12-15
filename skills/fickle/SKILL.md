@@ -9,7 +9,7 @@ A Fickle **review** shows the owner two versions, A and B, and records where the
 
 ## Steps
 
-1. **Confirm the fork.** You are about to ask the owner to choose between two versions, no check could settle the choice, and the work runs in a preview Fickle can bind (a Godot or Unreal game today). Then build whichever version is missing, so the owner compares the two instead of reading about them. A choice you would have made without asking stays yours. A choice a check can settle, or work Fickle cannot bind, carries on without a review.
+1. **Confirm the fork.** One of two things holds: the owner asked for a review, or you are about to ask the owner to choose between two versions and no check could settle the choice. Either way, the work runs in a preview Fickle can bind (a Godot or Unreal game today). When the fork is yours, build whichever version is missing, so the owner compares the two instead of reading about them. A choice you would have made without asking stays yours. A choice a check can settle, or work Fickle cannot bind, carries on without a review.
 
 2. **Collect the questions.** List what the owner has said they care about in this work, and each difference between A and B you can point to. Each entry the owner could answer by comparing the two becomes one question. Done when every question traces to an owner statement or a difference you can point to. A request with no questions is complete; the owner adds their own in the panel.
 
