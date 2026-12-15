@@ -25,4 +25,4 @@ Use **Export drafts for Fickle** in the original panel, then **Import drafts fro
 
 ## Checks
 
-Run `python3 -m unittest discover -s tests` for the service tests and `python3 adapters/godot/tests/check.py` for the Godot reference client's headless checks. The engine guides describe their native integration checks.
+Run `python3 -m unittest discover -s tests` for the service tests and `python3 adapters/godot/tests/check.py` for the Godot reference client's headless checks. The [Godot demo](adapters/godot/demo/README.md) and the [Unreal guide](adapters/unreal/README.md) describe their native integration checks.

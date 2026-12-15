@@ -38,7 +38,7 @@ Start Fickle and create the review as described in the [launch protocol](../../d
 | `FICKLE_URL` | Local service URL, normally `http://127.0.0.1:49363` |
 | `FICKLE_REVIEW_ID` | `reviewId` returned by review creation |
 | `FICKLE_PREVIEW_TOKEN` | `previewToken` returned by review creation |
-| `FICKLE_PREVIEW_ID` | Stable ID for this preview, for example `lighting-window` |
+| `FICKLE_PREVIEW_ID` | Stable ID for this preview |
 
 Keep the preview token in the launch environment and use a distinct preview ID for each simultaneous process. Keep raw HTTP tracing disabled during reviews because Unreal can log credentials at that level. From the configured environment, run the packaged bundle's executable directly, or launch the development project as a separate game.
 
