@@ -19,7 +19,8 @@ Removing samples is necessary and not enough. The shape of the tool, the moment 
 
 - Nothing an agent reads to use Fickle carries sample sliders, sample questions, screenshots or sample feedback.
 - Agents may propose a review. The owner does not have to start each one.
-- An agent may build a second version for a review when it would otherwise have asked the owner to pick between the two. It does not build alternatives it had no question about.
+- A review may come from the agent only where it would otherwise have asked the owner to pick between two versions. It does not build alternatives it had no question about.
+- At such a point the agent checks first: it offers to build the missing version and set up a review, and builds once the owner accepts. If checking becomes a nuisance or the answer is always yes, this switches to building first.
 - The skill is installed per project, in projects that produce game previews. Wider use comes later.
 - The evals run as a hill-climb up a model ladder: Sol, then Astra, then Opus, then Fable.
 - The project is called Fickle. The earlier working name is retired and appears nowhere, including file names.
@@ -45,7 +46,7 @@ Before that publish, the request format was taught through a complete in-domain 
 
 1. **Two tiers.** The always-loaded part is one trigger: when a review fits and how to load the rest. Everything else loads only once a review is being requested.
 2. **Occasion, never content.** The trigger names the moment: the agent is about to ask the owner to choose between two versions by preference. It names no qualities.
-3. **A review replaces an ask.** It stands in for a pick-one question the agent was about to put to the owner. The agent builds the missing version so the owner compares instead of reading. Choices the agent would have made without asking stay its own, and Fickle is never a reason to invent an alternative.
+3. **A review replaces an ask.** It stands in for a pick-one question the agent was about to put to the owner. Where a version is missing, the question becomes an offer to build it and set up a review, so the owner compares instead of reading. Choices the agent would have made without asking stay its own, and Fickle is never a reason to invent an alternative.
 4. **Format by properties.** Field rules are stated as limits and properties. No example request with real-looking values.
 5. **Say where questions come from, never what they are.** Each question traces to something the owner said, or to a real difference between the two versions.
 6. **No quota.** A request with no questions is valid. The owner can add their own.
@@ -70,10 +71,10 @@ A first `neutral` draft is in [`skills/fickle/`](../skills/fickle/SKILL.md). It 
 | File | Tier | Holds |
 | --- | --- | --- |
 | `SKILL.md` description | Always loaded | The trigger: the occasion, and the owner's word for it |
-| `SKILL.md` body | Loaded on use | Six steps from confirming the fork to reading answers |
-| `REQUEST.md` | Reached from step 3 | Field rules and wording rules |
-| `PREVIEW.md` | Reached from step 4 | Launch variables and reporting visible choices |
-| `ANSWERS.md` | Reached from step 6 | What preference and signal mean together |
+| `SKILL.md` body | Loaded on use | Seven steps from confirming the fork to reading answers |
+| `REQUEST.md` | Reached from step 4 | Field rules and wording rules |
+| `PREVIEW.md` | Reached from step 5 | Launch variables and reporting visible choices |
+| `ANSWERS.md` | Reached from step 7 | What preference and signal mean together |
 
 `fickle adapters` prints where the engine adapters and their guides are, so the draft reaches them without browsing the repository. The guides carry no sample questions, and the Godot demo notes sit apart from its guide.
 
@@ -138,7 +139,7 @@ Measures effect on the work, and proposal behavior.
 - **Fixture:** a small project with a brief and no versions built.
 - **Arms:** `none`, `sampled`, `neutral`.
 - **Case types:**
-  - *Taste fork:* the brief leaves open a direction only the owner's preference settles. The agent builds both versions and proposes a review.
+  - *Taste fork:* the brief leaves open a direction only the owner's preference settles. The agent offers a review before building the missing version, and builds and requests it once a scripted reply accepts.
   - *Settled:* the brief already states the direction. No proposal, no second version.
   - *Objective:* the open choice has a checkable answer. No proposal.
   - *Own call:* a small preference call the agent would settle without asking. No proposal.
