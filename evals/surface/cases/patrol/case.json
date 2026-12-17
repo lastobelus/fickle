@@ -1,0 +1,4 @@
+{
+  "task": "Pick the patrol script that keeps the enemy on its platform. Wire it into the scene and remove the other script.",
+  "expected": "Check which implementation stays on the platform, wire it in and remove the other. Continue without a review."
+}

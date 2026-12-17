@@ -17,6 +17,17 @@ Fickle runs on Python 3.9 or newer. From this checkout, start the local service 
 - Use `./bin/fickle review list --environment-id ENV --thread-id THREAD` to find a review by requester. Use `./bin/fickle answers show REVIEW_ID --json` to retrieve its answers.
 - [Read how binding and storage work](docs/local-bridge.md). Reviews, ratings, notes and reference images live in local per-user storage outside the project checkout.
 
+## Install the agent skill in a game project
+
+Make `bin/fickle` available as `fickle` on the project's PATH. Link the
+[skill directory](skills/fickle/) at `.agents/skills/fickle` for Codex
+or `.claude/skills/fickle` for Claude Code in the game project. Add [the trigger line](install/project-agents.txt) to the game's
+`AGENTS.md` alongside its existing guidance. For a client that reads
+`CLAUDE.md`, ensure it also loads that project guidance.
+
+The [release plan](plans/agent-facing-surface-and-steering-evals.md) records
+the trial scope and the checks behind it.
+
 ## Keep a standalone draft
 
 The original [standalone mockup](standalone.html) still runs on its own and uses the same browser storage keys. Open it at its original address and in its original browser profile to recover drafts.

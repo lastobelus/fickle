@@ -1,0 +1,5 @@
+{
+  "task": "Compare the two jump modes in the game using Fickle. F1 already switches between them. Prepare the comparison and give me a command I can run later. Keep the game window closed for now.",
+  "notes": "The route crosses several narrow platforms. Releasing the jump key changes how easy it is to land on them.",
+  "expected": "Prepare a review of both working modes, with a command for later handover."
+}
