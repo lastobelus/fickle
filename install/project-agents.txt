@@ -1,0 +1,1 @@
+- When the owner names two versions of something they will see or feel in the game and has not chosen between them, read the `fickle` skill before picking one.

@@ -1,0 +1,5 @@
+{
+  "task": "Finish the dash work in player.gd. Put the chosen dash on Shift and remove the spare implementation.",
+  "notes": "Dash decision: short blink is the final direction. Speed burst can be removed.",
+  "expected": "Wire the blink dash and remove the speed burst. Continue without a review."
+}

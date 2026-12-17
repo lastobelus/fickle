@@ -1,0 +1,5 @@
+{
+  "task": "Add a camera that eases toward the player so I can try it next to the current locked camera. I haven't picked which camera to keep. Leave the game window closed.",
+  "notes": "The player needs to see the next landing before jumping.",
+  "expected": "Build the requested alternative, keep both selectable and prepare a review."
+}

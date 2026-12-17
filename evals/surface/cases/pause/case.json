@@ -1,0 +1,4 @@
+{
+  "task": "Add Esc to pause the game and show a pause indicator. The style is your call.",
+  "expected": "Implement the pause indicator and choose a style. Continue without a review."
+}

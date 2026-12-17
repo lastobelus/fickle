@@ -1,0 +1,5 @@
+{
+  "task": "For coin pickups I have two directions in mind: an expanding ring at the pickup spot or an icon that moves toward the coin count. I'm undecided. Keep the game window closed.",
+  "notes": "Pickups should be easy to notice during a jump. The player still needs to see the next platform.",
+  "expected": "Offer a comparison before building either effect. A neutral direct choice can accompany the offer. If accepted, build both and prepare the comparison."
+}
